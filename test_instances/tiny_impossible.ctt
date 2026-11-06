@@ -1,0 +1,24 @@
+Name: TinyImpossible
+Courses: 3
+Rooms: 2
+Days: 2
+Periods_per_day: 3
+Curricula: 1
+Constraints: 1
+
+COURSES:
+alg t1 4 2 40
+bio t2 2 2 25
+chem t1 3 2 45
+
+ROOMS:
+A 30
+B 50
+
+CURRICULA:
+year1 2 alg bio
+
+UNAVAILABILITY_CONSTRAINTS:
+bio 0 0
+
+END.

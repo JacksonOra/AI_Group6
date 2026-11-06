@@ -1,0 +1,5 @@
+__pycache__/
+
+# Keep the results/ folder in the repo, but never its contents
+results/*
+!results/.gitkeep
