@@ -1,5 +1,5 @@
 """
-scheduler_tools.py
+scheduler_tools.py - shared code for our ITC 2007 course timetabling project.
 
 Everyone imports from this file. It does four jobs:
     1. load_instance(path)        read a .ctt dataset file into a Python dict
@@ -12,10 +12,7 @@ Everyone imports from this file. It does four jobs:
 Run it from a terminal (or Spyder's console with %run):
     python scheduler_tools.py datasets/comp01.ctt                  -> summary of the instance
     python scheduler_tools.py datasets/comp01.ctt my_solution.sol  -> score a solution file
-
-
-
-THE PROBLEM (ITC 2007, track 3: curriculum-based course timetabling)
+   
 =============================================================================
 Each course has several LECTURES per week. Give every lecture a PERIOD
 (a day + a timeslot in that day) and a ROOM.
@@ -52,10 +49,7 @@ SOLUTION - what your solve() returns (build it with make_solution)
 =============================================================================
 {
   "solver": "csp",
-  "status": "solved",       # "optimal"    timetable returned AND proved lowest cost
-                            # "solved"     timetable returned (the checker decides if it's valid)
-                            # "infeasible" proved no valid timetable exists (no assignments)
-                            # "timeout"    gave up without a timetable (no assignments)
+  "timed_out": False,       # True if the solver stopped because it ran out of time
   "runtime_sec": 12.3,      # filled in by run_experiments.py
   "assignments": [          # ONE entry per lecture: (course, room, day, period)
     ("c0001", "B", 0, 3),
@@ -65,13 +59,18 @@ SOLUTION - what your solve() returns (build it with make_solution)
 }
 Each assignment is exactly one line of the official .sol file format:
     c0001 B 0 3
+
+What the assignments + timed_out pair means:
+    timetable,  timed_out=False   finished; here's the timetable (the checker decides if it's valid)
+    timetable,  timed_out=True    ran out of time; here's the best timetable so far
+    [],         timed_out=True    ran out of time with nothing to show
+    [],         timed_out=False   finished and found nothing: no valid timetable exists
 """
 
 import sys
 
 # Official ITC 2007 weights for the soft rules
 WEIGHTS = {"RoomCapacity": 1, "MinWorkingDays": 5, "CurriculumCompactness": 2, "RoomStability": 1}
-STATUSES = ("optimal", "solved", "infeasible", "timeout")
 
 
 # ===========================================================================
@@ -156,22 +155,27 @@ def conflict_pairs(instance):
 # 3. SOLUTIONS
 # ===========================================================================
 
-def make_solution(assignments, solver, status="solved"):
+def make_solution(assignments, solver, timed_out=False):
     """Build a solution in the shared format.
 
     assignments: list of (course_id, room_id, day, period), ONE per lecture.
-                 Use [] when status is "infeasible" or "timeout".
+                 Use [] if you have no timetable.
     solver:      your solver's name, e.g. "csp"
-    status:      "optimal", "solved", "infeasible" or "timeout"
+    timed_out:   True if you stopped because you ran out of time
     """
-    if status not in STATUSES:
-        raise ValueError(f"status must be one of {STATUSES}, not {status!r}")
     clean = []
     for a in assignments:
         if len(a) != 4:
             raise ValueError(f"each assignment must be (course, room, day, period), got {a!r}")
         clean.append((str(a[0]), str(a[1]), int(a[2]), int(a[3])))
-    return {"solver": solver, "status": status, "runtime_sec": None, "assignments": clean}
+    return {"solver": solver, "timed_out": bool(timed_out), "runtime_sec": None, "assignments": clean}
+
+
+def outcome(solution):
+    """One-line description of what a solver handed back (see the table at the top)."""
+    if solution["assignments"]:
+        return "timetable (timed out)" if solution["timed_out"] else "timetable"
+    return "timed out, nothing" if solution["timed_out"] else "says none exists"
 
 
 def save_solution(solution, path):
@@ -295,10 +299,10 @@ def evaluate(instance, solution):
 def check_solution(instance, solution, max_messages=10):
     """Print a short report of evaluate(). Returns the evaluate() result."""
     result = evaluate(instance, solution)
-    print(f"\n--- {solution['solver']} on {instance['name']} | status: {solution['status']}"
+    print(f"\n--- {solution['solver']} on {instance['name']} | {outcome(solution)}"
           f" | runtime: {solution['runtime_sec']} s ---")
-    if solution["status"] in ("infeasible", "timeout") and not solution["assignments"]:
-        print(f"  No timetable to check (solver reported '{solution['status']}').")
+    if not solution["assignments"]:
+        print("  No timetable to check.")
         return result
     print(f"  {'VALID' if result['valid'] else 'INVALID'}   hard violations: {sum(result['hard'].values())}"
           f"   cost: {result['cost']}")

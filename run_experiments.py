@@ -9,7 +9,7 @@ import csv
 import os
 import sys
 import time
-from scheduler_tools import load_instance, evaluate, save_solution
+from scheduler_tools import load_instance, evaluate, save_solution, outcome
 
 # ---- SETTINGS 1: which instances ---------------------------------------
 INSTANCES = [
@@ -52,7 +52,7 @@ def run_one(name, solve, instance):
         solution = solve(instance, TIME_LIMIT)
         error = ""
     except Exception as e:                      # a crashing solver shouldn't stop the other runs
-        solution = {"solver": name, "status": "error", "assignments": []}
+        solution = {"solver": name, "timed_out": False, "assignments": []}
         error = f"{type(e).__name__}: {e}"
     solution["runtime_sec"] = round(time.time() - start, 3)
     return solution, error
@@ -74,7 +74,8 @@ if __name__ == "__main__":
             rows.append({
                 "instance": short,
                 "solver": name,
-                "status": solution["status"],
+                "outcome": "crashed" if error else outcome(solution),
+                "timed_out": solution["timed_out"],
                 "runtime_sec": solution["runtime_sec"],
                 "over_time_limit": solution["runtime_sec"] > TIME_LIMIT,
                 "valid": result["valid"] if has_timetable else "",
@@ -89,9 +90,9 @@ if __name__ == "__main__":
         writer.writeheader()
         writer.writerows(rows)
 
-    print(f"\n{'instance':<18}{'solver':<12}{'status':<12}{'time (s)':>9}{'valid':>7}{'hard':>6}{'cost':>7}")
+    print(f"\n{'instance':<18}{'solver':<12}{'outcome':<24}{'time (s)':>9}{'valid':>7}{'hard':>6}{'cost':>7}")
     for r in rows:
-        print(f"{r['instance']:<18}{r['solver']:<12}{r['status']:<12}{r['runtime_sec']:>9}"
+        print(f"{r['instance']:<18}{r['solver']:<12}{r['outcome']:<24}{r['runtime_sec']:>9}"
               f"{str(r['valid']):>7}{str(r['hard_violations']):>6}{str(r['cost']):>7}"
               + (f"   {r['error']}" if r["error"] else ""))
     print("\nSaved results/results.csv and one .sol file per timetable in results/")

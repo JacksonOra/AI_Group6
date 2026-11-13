@@ -47,7 +47,7 @@ def solve(instance, time_limit):
         busy[c], rooms_used[c] = set(), set()
         for _ in range(course["lectures"]):
             if time.time() > deadline:
-                return make_solution(assignments, SOLVER_NAME, "solved")
+                return make_solution(assignments, SOLVER_NAME, timed_out=True)
             best, best_score = None, None
             for day, period in periods:
                 # hard rules: availability, the course's own lectures, conflicting courses
@@ -72,7 +72,7 @@ def solve(instance, time_limit):
             rooms_used[c].add(room_id)
             assignments.append((c, room_id, day, period))
 
-    return make_solution(assignments, SOLVER_NAME, "solved")
+    return make_solution(assignments, SOLVER_NAME)
 
 
 if __name__ == "__main__":

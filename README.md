@@ -23,12 +23,13 @@ AI_Group6/
 `run_experiments.py` calls one function per solver:
 
 ```python
-solve(instance, time_limit)  ->  make_solution(assignments, name, status)
+solve(instance, time_limit)  ->  make_solution(assignments, name, timed_out)
 ```
 
 - `instance` is the dict from `load_instance("datasets/comp01.ctt")` (format at the top of `scheduler_tools.py`).
 - `assignments` has one `(course, room, day, period)` per lecture, e.g. `[("c0001", "B", 0, 3), ...]`.
-- `status` is `"solved"`, `"optimal"`, `"infeasible"` or `"timeout"` (the last two with `assignments = []`).
+- `timed_out` is `True` if the solver stopped because it ran out of time (it can still return its best timetable so far). It defaults to `False`.
+- No timetable? Return `assignments = []`. With `timed_out=False`, that means "no valid timetable exists."
 - The solver should stop by `time_limit` seconds. Every solver gets the same limit.
 
 ## Running things
