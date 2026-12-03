@@ -109,7 +109,7 @@ def load_instance(path):
     unavailable = [{"course": w[0], "day": int(w[1]), "period": int(w[2])}
                    for w in read_section("UNAVAILABILITY_CONSTRAINTS:", int(header["Constraints"]))]
 
-    return {"name": header["Name"], "days": int(header["Days"]),
+    return {"name": header["Name"], "path": path, "days": int(header["Days"]),
             "periods_per_day": int(header["Periods_per_day"]),
             "courses": courses, "rooms": rooms, "curricula": curricula,
             "unavailable": unavailable}
@@ -163,12 +163,16 @@ def make_solution(assignments, solver, timed_out=False):
     solver:      your solver's name, e.g. "csp"
     timed_out:   True if you stopped because you ran out of time
     """
+    if not isinstance(timed_out, bool):
+        raise TypeError(f"timed_out must be True or False, got {timed_out!r} "
+                        f"(the old status words like 'solved' are no longer used)")
+        
     clean = []
     for a in assignments:
         if len(a) != 4:
             raise ValueError(f"each assignment must be (course, room, day, period), got {a!r}")
         clean.append((str(a[0]), str(a[1]), int(a[2]), int(a[3])))
-    return {"solver": solver, "timed_out": bool(timed_out), "runtime_sec": None, "assignments": clean}
+    return {"solver": solver, "timed_out": timed_out, "runtime_sec": None, "assignments": clean}
 
 
 def outcome(solution):

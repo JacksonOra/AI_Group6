@@ -36,9 +36,9 @@ SOLVERS = []
 # from sat_solver import solve as sat_solve
 # SOLVERS.append(("sat", sat_solve))
 
-# sys.path.insert(0, "solvers/mip")
-# from mip_solver import solve as mip_solve
-# SOLVERS.append(("mip", mip_solve))
+sys.path.insert(0, "solvers/mip")
+from MIP_Scheduler import solve as mip_solve
+SOLVERS.append(("mip", mip_solve))
 
 from greedy_baseline import solve as greedy_solve           # simple reference solver
 SOLVERS.append(("greedy", greedy_solve))
