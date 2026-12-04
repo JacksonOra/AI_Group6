@@ -28,13 +28,13 @@ TIME_LIMIT = 60
 # once it has a solve(instance, time_limit) function returning make_solution(...).
 SOLVERS = []
 
-# sys.path.insert(0, "solvers/csp")
-# from csp_solver import solve as csp_solve
-# SOLVERS.append(("csp", csp_solve))
+sys.path.insert(0, "solvers/csp")
+from CSP_solver import solve as csp_solve
+SOLVERS.append(("csp", csp_solve))
 
-# sys.path.insert(0, "solvers/sat")
-# from sat_solver import solve as sat_solve
-# SOLVERS.append(("sat", sat_solve))
+sys.path.insert(0, "solvers/sat")
+from sat_solver import solve as sat_solve
+SOLVERS.append(("sat", sat_solve))
 
 sys.path.insert(0, "solvers/mip")
 from MIP_Scheduler import solve as mip_solve
