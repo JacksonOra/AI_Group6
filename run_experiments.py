@@ -24,7 +24,7 @@ from CSP_solver import solve as csp_solve
 SOLVERS.append(("csp", csp_solve))
 
 sys.path.insert(0, "solvers/sat")
-from sat_solver import solve as sat_solve
+from sat_new import solve as sat_solve
 SOLVERS.append(("sat", sat_solve))
 
 sys.path.insert(0, "solvers/mip")
