@@ -1,10 +1,4 @@
-"""
-make_plots.py - makes the charts for slides 9-11 from results/run_*.csv
 
-Run it from the AI_Group6 folder AFTER run_many.py has finished:
-    python make_plots.py
-Charts are saved in the plots/ folder.
-"""
 import glob, os
 import numpy as np
 import pandas as pd
@@ -12,11 +6,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-# ---- settings you can change -------------------------------------------
 INSTANCES = ["comp01", "comp11", "comp05", "comp02"]   # order on the charts
 TIME_LIMIT = 60
 BREAKDOWN_INSTANCES = ["comp01", "comp11"]             # instances for the cost-breakdown chart
-# -------------------------------------------------------------------------
 
 files = sorted(glob.glob("results/run_*.csv"))
 if not files:
@@ -57,7 +49,7 @@ def row(i, s):
     return r.iloc[0] if len(r) else None
 nruns = df.run.nunique()
 
-# ---- Chart 1: average cost (slide 9) -----------------------------------
+# ---- Chart 1: average cost  -----------------------------------
 fig, axs = plt.subplots(1, len(insts), figsize=(13.33, 5.2), squeeze=False)
 for ax, i in zip(axs[0], insts):
     for k, s in enumerate(SOLV):
@@ -76,7 +68,7 @@ fig.suptitle("Average timetable cost by solver (lower is better)", x=.01, ha="le
 fig.text(.01, .01, f"Mean of {nruns} runs, {TIME_LIMIT} s limit. * a run broke a hard constraint (invalid timetable).", fontsize=9, color=SUB)
 fig.tight_layout(rect=(0, .04, 1, .94)); fig.savefig("plots/slide9_cost.png", dpi=200); plt.close()
 
-# ---- Chart 2: average runtime (slide 10) -------------------------------
+# ---- Chart 2: average runtime  -------------------------------
 fig, ax = plt.subplots(figsize=(13.33, 5.2)); w = .2
 ymax = max(S.max_runtime_s.max(), TIME_LIMIT) * 1.2
 for k, s in enumerate(SOLV[:3]):
