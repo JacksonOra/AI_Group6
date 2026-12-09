@@ -1,10 +1,3 @@
-"""
-run_experiments.py - run every solver on every instance, check each result,
-and save everything to results/results.csv (open it in Excel or pandas).
-
-Press F5. Edit only the three settings blocks below.
-"""
-
 import csv
 import os
 import sys
@@ -24,8 +17,6 @@ INSTANCES = [
 TIME_LIMIT = 60
 
 # ---- SETTINGS 3: which solvers -----------------------------------------
-# Each solver lives in its own folder under solvers/. Uncomment its three lines
-# once it has a solve(instance, time_limit) function returning make_solution(...).
 SOLVERS = []
 
 sys.path.insert(0, "solvers/csp")
